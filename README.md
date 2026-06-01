@@ -1,49 +1,50 @@
-# Java 25 Maven Template
+# Literatura
 
-[![Maven Build](https://github.com/cchacin/java-maven-template/workflows/Maven%20Build/badge.svg)](https://github.com/cchacin/java-maven-template/actions)
+## FIPS 203 - Module-Lattice-Based Key-Encapsulation Mechanism Standard
 
-Modern Java 25 Maven template with best practices, testing excellence, and CI/CD ready to use.
+## RFC 9935 - Internet X.509 Public Key Infrastructure - Algorithm Identifiers for the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)
 
-**🌐 [View Full Documentation](https://cchacin.github.io/java-maven-template/)**
+# Laboratório usando chaves PosQuanticas
 
-## What's Included
+## ML-KEM
 
-**🧪 Modern Testing Stack**
-- JUnit 5, AssertJ, jqwik property testing, ArchUnit architecture testing
-- Separated unit and integration tests with parallel execution
+### Openssl
 
-**⚙️ Build & Quality**
-- Maven Wrapper (no local Maven required)
-- Java Preview Features enabled (--enable-preview)
-- Maven Build Cache Extension 1.2.0 for faster incremental builds
-- OpenTelemetry Maven Extension 1.50.0-alpha for build tracing
-- Spotless code formatting with Google Java Format (AOSP style)
-- GitHub Actions CI/CD with Oracle JDK 25
+Gerar uma chave ML-KEM (512 mas pode ser mudado para 768 ou 1024):
 
-**🔧 Developer Tools**
-- JShell integration for REPL development
-- Java version management with jenv
-- Modularization ready with JPMS
+```bash
+openssl genpkey -algorithm ML-KEM-512 -provparam ml-kem.retain_seed=no -out ml-kem-512-key.pem
+```
 
-## Quick Start
+Gerar a chave publica:
+```bash
+openssl pkey -in ml-kem-512-key.pem -pubout -out ml-kem-512-pubkey.pem
+```
 
-1. **[Use This Template](https://github.com/cchacin/java-maven-template/generate)** on GitHub
-2. Clone your new repository
-3. Run `./mvnw test` to verify everything works
-4. Start building your application!
+Encapsulamento:
+```bash
+openssl pkeyutl -encap -inkey ml-kem-512-pubkey.pem -pubin -out criptograma.bin -secret shared-secret.bin
+```
 
-## Commands
+Desencapsulamento:
+```bash
+openssl pkeyutl -decap -inkey ml-kem-512-key.pem -in criptograma.bin -secret decap_shared_secret.bin
+```
 
-- `./mvnw test` - Run unit tests
-- `./mvnw verify` - Run all tests and quality checks
-- `./mvnw spotless:apply` - Format code
-- `./mvnw jshell:run` - Start interactive JShell
 
-## Requirements
+## Dilithium
 
-- Java 21+ (Java 25 recommended)
-- No local Maven installation needed (wrapper included)
+### Openssl
 
----
+Gerar uma chave de assinatura Dilithium
 
-📖 **[Complete Documentation](https://cchacin.github.io/java-maven-template/)** • 🚀 **[Getting Started Guide](https://cchacin.github.io/java-maven-template/getting-started)** • 🔧 **[Development Guide](https://cchacin.github.io/java-maven-template/development)**
+```bash
+openssl genpkey -algorithm ML-DSA-87 -provparam ml-dsa.retain_seed=no -out ml-dsa-87-key.pem
+```
+
+
+## Criar certificado x509 com cadeia somente PQC
+
+```bash
+openssl req -x509 -new -noenc -key ml-dsa-87-key.pem -sha512 -days 3650 -config x509PQSRoot.conf -out rootPQCCA.crt
+```
